@@ -4,44 +4,79 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #f8fbff;
-  --foreground: #1a2332;
+  --background: #f6f9fc;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #1a2332;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #1a2332;
-  --primary: #2a7de1;
+  --popover-foreground: #0f172a;
+  --primary: #0284c7;
   --primary-foreground: #ffffff;
-  --secondary: #eef5fc;
-  --secondary-foreground: #1a2332;
-  --muted: #f1f5f9;
-  --muted-foreground: #5a6a7e;
-  --accent: #2bb556;
+  --secondary: #ebf3fa;
+  --secondary-foreground: #0f172a;
+  --muted: #eef2f6;
+  --muted-foreground: #475569;
+  --accent: #16a34a;
   --accent-foreground: #ffffff;
-  --destructive: #e53e3e;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #dce8f5;
-  --input: #dce8f5;
-  --ring: #2a7de1;
-  --chart-1: #2a7de1;
-  --chart-2: #2bb556;
-  --chart-3: #1a2332;
-  --chart-4: #5a9ef0;
-  --chart-5: #5cd27e;
-  --radius: 0.75rem;
+  --border: #dce6f2;
+  --input: #d2dfed;
+  --ring: #0284c7;
+  --chart-1: #0284c7;
+  --chart-2: #16a34a;
+  --chart-3: #0f172a;
+  --chart-4: #38bdf8;
+  --chart-5: #4ade80;
+  --radius: 0.875rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #1a2332;
-  --sidebar-primary: #2a7de1;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #0284c7;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef5fc;
-  --sidebar-accent-foreground: #1a2332;
-  --sidebar-border: #dce8f5;
-  --sidebar-ring: #2a7de1;
+  --sidebar-accent: #ebf3fa;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #dce6f2;
+  --sidebar-ring: #0284c7;
+}
+
+.dark {
+  --background: #070d16;
+  --foreground: #f1f5f9;
+  --card: #0e1726;
+  --card-foreground: #f1f5f9;
+  --popover: #111c2e;
+  --popover-foreground: #f1f5f9;
+  --primary: #38bdf8;
+  --primary-foreground: #06131f;
+  --secondary: #132033;
+  --secondary-foreground: #e2e8f0;
+  --muted: #172438;
+  --muted-foreground: #94a3b8;
+  --accent: #22c55e;
+  --accent-foreground: #052e16;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #1e2d42;
+  --input: #23344d;
+  --ring: #38bdf8;
+  --chart-1: #38bdf8;
+  --chart-2: #22c55e;
+  --chart-3: #f1f5f9;
+  --chart-4: #0ea5e9;
+  --chart-5: #4ade80;
+  --sidebar: #0e1726;
+  --sidebar-foreground: #f1f5f9;
+  --sidebar-primary: #38bdf8;
+  --sidebar-primary-foreground: #06131f;
+  --sidebar-accent: #132033;
+  --sidebar-accent-foreground: #f1f5f9;
+  --sidebar-border: #1e2d42;
+  --sidebar-ring: #38bdf8;
 }
 
 @theme inline {
-  --font-sans: 'Geist', 'Geist Fallback';
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
+  --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), 'Geist Mono', ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -86,56 +121,66 @@
   }
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground selection:bg-primary/20 selection:text-foreground;
   }
 }
 
-@keyframes fade-in-up {
-  from {
+/* View Transition API radial wipe for Magic UI theme toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Subtle clinical dot pattern */
+.bg-medical-grid {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--primary) 16%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 28px 28px;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.35);
     opacity: 0;
-    transform: translateY(30px);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slide-in-left {
-  from {
+  100% {
+    transform: scale(1.35);
     opacity: 0;
-    transform: translateX(-40px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
   }
 }
 
-@keyframes pulse-gentle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+.animate-pulse-ring {
+  animation: pulse-ring 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
 }
 
-.animate-fade-in-up {
-  animation: fade-in-up 0.7s ease-out forwards;
+@keyframes shimmer-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
 }
 
-.animate-fade-in {
-  animation: fade-in 0.6s ease-out forwards;
-}
-
-.animate-slide-in-left {
-  animation: slide-in-left 0.7s ease-out forwards;
-}
-
-.animate-pulse-gentle {
-  animation: pulse-gentle 3s ease-in-out infinite;
+.animate-shimmer {
+  animation: shimmer-slide 2.5s infinite;
 }

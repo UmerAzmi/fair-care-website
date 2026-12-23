@@ -1,98 +1,302 @@
-import { Phone, MapPin, Clock } from "lucide-react"
+"use client"
+
+import * as React from "react"
 import Image from "next/image"
+import { motion, useScroll, useTransform } from "motion/react"
+import {
+  Phone,
+  MapPin,
+  Clock,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  ArrowRight,
+  MessageCircle,
+} from "lucide-react"
+import { STORE_INFO, buildWhatsAppUrl } from "@/lib/store-info"
+import { LiveStoreBadge } from "@/components/motion-primitives"
+import { useInquiryModal } from "@/components/medicine-inquiry-dialog"
+import { Button } from "@/components/ui/button"
+
+const QUICK_CHIPS = [
+  { label: "Prescription Rx", query: "Prescription Medicine: " },
+  { label: "Fever & Pain Relief", query: "Dolo 650 / Fever Relief" },
+  { label: "Baby Care", query: "Baby Diapers / Infant Formula" },
+  { label: "Vitamins", query: "Daily Multivitamins" },
+]
 
 export function Hero() {
+  const heroRef = React.useRef<HTMLElement>(null)
+  const [quickQuery, setQuickQuery] = React.useState("")
+  const { openInquiry } = useInquiryModal()
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  })
+  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"])
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.25])
+
+  const handleQuickSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    openInquiry({ medicine: quickQuery.trim() })
+  }
+
   return (
-    <section id="home" className="relative min-h-screen overflow-hidden">
-      {/* Background Image */}
-      <div className="absolute inset-0">
+    <section
+      ref={heroRef}
+      id="home"
+      className="relative flex min-h-[92vh] items-center overflow-hidden bg-slate-950 pt-20 pb-24 lg:min-h-screen lg:pt-24 lg:pb-28"
+    >
+      {/* Parallax Background Photo */}
+      <motion.div
+        style={{ y: imageY }}
+        className="pointer-events-none absolute inset-0 scale-105"
+      >
         <Image
           src="/images/hero.png"
           alt="Fair Care Medical Store interior"
           fill
-          className="object-cover"
+          className="object-cover object-center opacity-55"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#1a2332]/90 via-[#1a2332]/70 to-[#1a2332]/40" />
-      </div>
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-950/95 via-slate-950/82 to-sky-950/75" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(34,197,94,0.14),transparent_50%)]" />
+      </motion.div>
 
-      {/* Content */}
-      <div className="relative mx-auto flex min-h-screen max-w-7xl items-center px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl py-32">
-          {/* Badge */}
-          <div className="animate-fade-in mb-6 inline-flex items-center gap-2 rounded-full bg-accent/20 px-4 py-1.5 text-sm font-medium text-accent-foreground backdrop-blur-sm"
-            style={{ color: "#2bb556" }}
-          >
-            <span className="h-2 w-2 rounded-full bg-accent animate-pulse-gentle" />
-            Trusted Neighborhood Pharmacy
-          </div>
-
-          <h1 className="animate-fade-in-up mb-6 text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl"
-            style={{ color: "#ffffff" }}
-          >
-            <span className="text-primary-foreground">Fair Care</span>
-            <br />
-            <span style={{ color: "#93b4e0" }}>
-              Medical & General Store
-            </span>
-          </h1>
-
-          <p
-            className="animate-fade-in-up mb-8 max-w-lg text-base leading-relaxed sm:text-lg"
-            style={{ animationDelay: "0.2s", color: "#c8d6e5" }}
-          >
-            Your health is our priority. We provide quality medicines, healthcare
-            products, and general store essentials with personalized care in the
-            heart of Jogeshwari West, Mumbai.
-          </p>
-
-          {/* Quick Info */}
-          <div
-            className="animate-fade-in-up mb-8 flex flex-col gap-4 sm:flex-row sm:gap-6"
-            style={{ animationDelay: "0.3s" }}
-          >
-            <div className="flex items-center gap-2 text-sm" style={{ color: "#c8d6e5" }}>
-              <MapPin className="h-4 w-4 text-accent" />
-              Jogeshwari West, Mumbai
-            </div>
-            <div className="flex items-center gap-2 text-sm" style={{ color: "#c8d6e5" }}>
-              <Clock className="h-4 w-4 text-accent" />
-              Open Daily
-            </div>
-          </div>
-
-          {/* CTA Buttons */}
-          <div
-            className="animate-fade-in-up flex flex-col gap-3 sm:flex-row sm:gap-4"
-            style={{ animationDelay: "0.4s" }}
-          >
-            <a
-              href="tel:9321660774"
-              className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:bg-primary/90 hover:shadow-xl hover:shadow-primary/30"
+      {/* Main Container */}
+      <motion.div
+        style={{ opacity: contentOpacity }}
+        className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"
+      >
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Left Content */}
+          <div className="lg:col-span-7">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="mb-6 flex flex-wrap items-center gap-2.5"
             >
-              <Phone className="h-4 w-4" />
-              Call: 93216 60774
-            </a>
-            <a
-              href="https://wa.me/917977020402"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#c8d6e5]/30 bg-[#ffffff]/10 px-6 py-3.5 text-sm font-semibold backdrop-blur-sm transition-all hover:bg-[#ffffff]/20"
-              style={{ color: "#ffffff" }}
+              <LiveStoreBadge className="border-emerald-400/35 bg-emerald-500/15 text-emerald-300 backdrop-blur-md" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur-md">
+                <ShieldCheck className="h-3.5 w-3.5 text-sky-400" />
+                100% Genuine Medicines
+              </span>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.08 }}
+              className="mb-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl"
             >
-              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-              </svg>
-              WhatsApp Us
-            </a>
+              Fair Care{" "}
+              <span className="bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">
+                Medical & General Store
+              </span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.16 }}
+              className="mb-7 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg"
+            >
+              Your trusted neighborhood pharmacy in{" "}
+              <span className="font-semibold text-white">
+                Municipal Market, Jogeshwari West
+              </span>
+              . Prescription medicines, wellness supplements, baby care, and
+              daily essentials—with pharmacist guidance until{" "}
+              <span className="font-mono font-semibold text-emerald-300">
+                2:00 AM
+              </span>{" "}
+              every night.
+            </motion.p>
+
+            {/* Quick Medicine Availability Search */}
+            <motion.form
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.24 }}
+              onSubmit={handleQuickSearch}
+              className="mb-5 max-w-xl"
+            >
+              <div className="flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/10 p-2 backdrop-blur-xl sm:flex-row sm:items-center">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-300" />
+                  <input
+                    type="text"
+                    value={quickQuery}
+                    onChange={(e) => setQuickQuery(e.target.value)}
+                    placeholder="Search medicine, supplement, or baby care item..."
+                    aria-label="Check medicine availability"
+                    className="h-11 w-full rounded-xl bg-transparent pr-3 pl-10 text-sm text-white placeholder:text-slate-300/80 focus:outline-none"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  className="h-11 shrink-0 rounded-xl bg-gradient-to-r from-sky-500 to-sky-600 px-5 text-sm font-semibold text-white shadow-lg shadow-sky-500/25 transition-all hover:from-sky-400 hover:to-sky-500"
+                >
+                  Check Stock
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="text-xs font-medium text-slate-400">
+                  Popular:
+                </span>
+                {QUICK_CHIPS.map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => openInquiry({ medicine: chip.query })}
+                    className="rounded-lg border border-white/15 bg-white/8 px-2.5 py-1 text-xs font-medium text-slate-200 transition-colors hover:border-sky-400/50 hover:bg-sky-500/20 hover:text-white"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            </motion.form>
+
+            {/* Primary CTAs & Meta */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.32 }}
+              className="flex flex-wrap items-center gap-3 pt-1"
+            >
+              <Button
+                asChild
+                size="lg"
+                className="h-12 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-xl shadow-primary/30 transition-transform hover:-translate-y-0.5 hover:bg-primary/90"
+              >
+                <a href={`tel:${STORE_INFO.phoneRaw}`}>
+                  <Phone className="h-4 w-4" />
+                  Call: {STORE_INFO.phoneDisplay}
+                </a>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="h-12 rounded-xl border-white/25 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-md transition-transform hover:-translate-y-0.5 hover:bg-white/20 hover:text-white"
+              >
+                <a
+                  href={buildWhatsAppUrl(
+                    "Hi Fair Care, I would like to share my prescription / check medicine availability.",
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircle className="h-4 w-4 text-emerald-400" />
+                  WhatsApp Prescription
+                </a>
+              </Button>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.42 }}
+              className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-300 sm:text-sm"
+            >
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-emerald-400" />
+                <span>Municipal Market, Jogeshwari (W)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Clock className="h-4 w-4 text-sky-400" />
+                <span className="font-mono">{STORE_INFO.hours12h}</span>
+                <span>· Every Day</span>
+              </div>
+            </motion.div>
           </div>
+
+          {/* Right Visual Card Stack */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 24 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="hidden lg:col-span-5 lg:block"
+          >
+            <div className="relative">
+              {/* Glow */}
+              <div className="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-sky-500/25 via-transparent to-emerald-500/25 blur-2xl" />
+
+              <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-slate-900/75 p-4 shadow-2xl backdrop-blur-xl">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+                  <Image
+                    src="/images/medicines.jpg"
+                    alt="Well-stocked pharmacy shelves at Fair Care Medical Store"
+                    fill
+                    className="object-cover transition-transform duration-700 hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+                  <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between gap-3">
+                    <div>
+                      <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-emerald-500/90 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                        <Sparkles className="h-3 w-3" />
+                        Verified Stock
+                      </span>
+                      <p className="text-sm font-bold text-white">
+                        1,000+ Healthcare & Daily Essentials
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Mini Interactive Action Footer */}
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                      Late Night Pharmacy
+                    </p>
+                    <p className="mt-1 font-mono text-sm font-bold text-white">
+                      Till 2:00 AM
+                    </p>
+                    <p className="mt-0.5 text-xs text-emerald-400">
+                      Open all 7 days
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openInquiry()}
+                    className="group rounded-2xl border border-sky-400/30 bg-sky-500/15 p-3.5 text-left transition-colors hover:bg-sky-500/25"
+                  >
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-sky-300">
+                      WhatsApp Rx
+                    </p>
+                    <p className="mt-1 flex items-center gap-1 text-sm font-bold text-white">
+                      Check Stock
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-300">
+                      Fast response
+                    </p>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Bottom Wave */}
-      <div className="absolute -bottom-px left-0 right-0">
-        <svg viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="block w-full" preserveAspectRatio="none">
-          <path d="M0 80h1440V40c-240 30-480 40-720 30S240 20 0 40v40z" fill="var(--background)" />
+      {/* Smooth Bottom Wave into Theme Background */}
+      <div className="pointer-events-none absolute -bottom-px left-0 right-0 z-10">
+        <svg
+          viewBox="0 0 1440 80"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="block h-12 w-full sm:h-16 lg:h-20"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M0 80h1440V36c-260 32-520 42-780 30S220 18 0 42v38z"
+            fill="var(--background)"
+          />
         </svg>
       </div>
     </section>

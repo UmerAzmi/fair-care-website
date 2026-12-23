@@ -1,3 +1,4 @@
+import { ScrollProgressBar } from "@/components/motion-primitives"
 import { Navbar } from "@/components/navbar"
 import { Hero } from "@/components/hero"
 import { About } from "@/components/about"
@@ -10,8 +11,9 @@ import { WhatsAppFab } from "@/components/whatsapp-fab"
 export default function Home() {
   return (
     <>
+      <ScrollProgressBar />
       <Navbar />
-      <main>
+      <main className="overflow-x-clip">
         <Hero />
         <About />
         <Services />
